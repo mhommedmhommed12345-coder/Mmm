@@ -1,0 +1,6 @@
+{
+  "name": "خشوع",
+  "description": "التحكم التلقائي في وضع الصامت أثناء الصلوات الخمس وفق موقعك ومواقيت الإقامة",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

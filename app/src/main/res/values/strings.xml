@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">خشوع</string>
+    <string name="app_tagline">التحكم التلقائي في وضع الصامت أثناء الصلاة</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_iqamah">الإقامة</string>
+    <string name="nav_silent">الصامت</string>
+    <string name="nav_location">الموقع</string>
+    <string name="nav_status">الحالة</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+
+    <!-- Notifications -->
+    <string name="channel_silent_status_name">حالة وضع الصامت</string>
+    <string name="channel_silent_status_desc">إشعارات عند تفعيل وضع الصامت للصلاة واستعادة وضع الصوت السابق</string>
+    <string name="channel_system_alerts_name">تنبيهات الصلاحيات والجدولة</string>
+    <string name="channel_system_alerts_desc">تنبيهات عند نقص صلاحية ضرورية أو تعذر جدولة الصامت التلقائي</string>
+</resources>
