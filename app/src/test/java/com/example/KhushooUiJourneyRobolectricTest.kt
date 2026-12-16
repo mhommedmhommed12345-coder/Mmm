@@ -3,7 +3,10 @@ package com.example
 import android.app.NotificationManager
 import android.content.Context
 import android.os.PowerManager
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -15,6 +18,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.example.domain.model.AppSettings
@@ -185,6 +191,7 @@ class KhushooUiJourneyRobolectricTest {
     }
 
     @Test
+    @Config(sdk = [36], qualifiers = "w411dp-h891dp")
     fun `3_iqamah and silent settings allow independent per-prayer customization and defaults reset`() {
         prepareSeededApp(dndGranted = true)
 
@@ -324,6 +331,75 @@ class KhushooUiJourneyRobolectricTest {
                 composeRule.onAllNodesWithTag("home_city_header").fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithTag("home_city_header").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w360dp-h780dp")
+    fun `6_narrow 360dp screen displays complete Iqamah and Silent steppers without clipping`() {
+        prepareSeededApp(dndGranted = true)
+
+        ActivityScenario.launch(MainActivity::class.java).use {
+            composeRule.waitUntil(4_000L) {
+                composeRule.onAllNodesWithTag("nav_iqamah").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            // Open Iqamah Settings on narrow 360dp phone
+            composeRule.onNodeWithTag("nav_iqamah").performClick()
+            composeRule.waitForIdle()
+
+            // Verify Fajr card has BOTH - and + buttons >= 48dp and completely inside card bounds
+            scrollListToTag("iqamah_card_fajr")
+            val fajrCardBounds = composeRule.onNodeWithTag("iqamah_card_fajr").getBoundsInRoot()
+            val fajrDecNode = composeRule.onNodeWithTag("iqamah_dec_fajr")
+            val fajrIncNode = composeRule.onNodeWithTag("iqamah_inc_fajr")
+
+            fajrDecNode.assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+            fajrIncNode.assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+
+            val decBounds = fajrDecNode.getBoundsInRoot()
+            val incBounds = fajrIncNode.getBoundsInRoot()
+            assertTrue("Decrement button clipped outside card", decBounds.left >= fajrCardBounds.left && decBounds.right <= fajrCardBounds.right)
+            assertTrue("Increment button clipped outside card", incBounds.left >= fajrCardBounds.left && incBounds.right <= fajrCardBounds.right)
+
+            // Verify compact 2-line Adhan & live-updating Iqamah badge is unclipped inside the card
+            val badgeNode = composeRule.onNodeWithTag("iqamah_times_badge_fajr")
+            badgeNode.assertIsDisplayed()
+            val badgeBounds = badgeNode.getBoundsInRoot()
+            assertTrue("Times badge clipped outside card", badgeBounds.left >= fajrCardBounds.left && badgeBounds.right <= fajrCardBounds.right)
+            composeRule.onNodeWithTag("iqamah_adhan_time_fajr").assertIsDisplayed()
+            val iqamahTimeNode = composeRule.onNodeWithTag("iqamah_live_time_fajr")
+            iqamahTimeNode.assertIsDisplayed()
+
+            val initialIqamahLabel = iqamahTimeNode.fetchSemanticsNode().config[SemanticsProperties.Text].joinToString("")
+
+            // Verify + and - buttons persist AND update the live Iqamah time label immediately
+            fajrIncNode.performClick()
+            awaitSettings { it.ruleFor(PrayerType.FAJR).iqamahMinutesAfterAdhan == 31 }
+            composeRule.waitForIdle()
+            val incrementedIqamahLabel = iqamahTimeNode.fetchSemanticsNode().config[SemanticsProperties.Text].joinToString("")
+            assertNotEquals("Iqamah live time label should update after incrementing", initialIqamahLabel, incrementedIqamahLabel)
+
+            fajrDecNode.performClick()
+            awaitSettings { it.ruleFor(PrayerType.FAJR).iqamahMinutesAfterAdhan == 30 }
+            composeRule.waitForIdle()
+            val restoredIqamahLabel = iqamahTimeNode.fetchSemanticsNode().config[SemanticsProperties.Text].joinToString("")
+            assertEquals("Iqamah live time label should return after decrementing", initialIqamahLabel, restoredIqamahLabel)
+
+            // Verify bottom-most prayer (Isha) is fully reachable and unclipped
+            scrollListToTag("iqamah_card_isha")
+            composeRule.onNodeWithTag("iqamah_inc_isha").assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+            composeRule.onNodeWithTag("iqamah_dec_isha").assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+
+            // Open Silent Settings on same narrow 360dp phone and verify unclipped steppers
+            composeRule.onNodeWithTag("nav_silent").performClick()
+            composeRule.waitForIdle()
+            scrollListToTag("silent_dur_inc_fajr")
+            composeRule.onNodeWithTag("silent_toggle_fajr").assertIsDisplayed()
+            composeRule.onNodeWithTag("silent_before_dec_fajr").assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+            composeRule.onNodeWithTag("silent_before_inc_fajr").assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+            composeRule.onNodeWithTag("silent_dur_dec_fajr").assertIsDisplayed().assertWidthIsAtLeast(48.dp)
+            composeRule.onNodeWithTag("silent_dur_inc_fajr").assertIsDisplayed().assertWidthIsAtLeast(48.dp)
         }
     }
 }

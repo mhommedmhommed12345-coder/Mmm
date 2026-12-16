@@ -465,13 +465,14 @@ fun LocationTimesScreen(
                             val offset = uiState.settings.ruleFor(prayer).manualAdjustmentMinutes
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
                                     text = prayer.arabicName,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f),
                                 )
                                 MinuteStepperControl(
                                     valueText = ArabicDateTimeFormatter.formatSignedMinutes(offset),

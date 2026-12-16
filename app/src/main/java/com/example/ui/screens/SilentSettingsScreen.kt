@@ -122,6 +122,9 @@ fun SilentSettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
@@ -134,7 +137,7 @@ fun SilentSettingsScreen(
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     },
                                 )
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "صامت صلاة ${prayer.arabicName}",
                                         style = MaterialTheme.typography.titleMedium,
@@ -160,12 +163,11 @@ fun SilentSettingsScreen(
                         if (rule.silentEnabled) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                            Row(
+                            Column(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
                                         text = "بدء الصامت قبل الإقامة",
                                         style = MaterialTheme.typography.bodyMedium,
@@ -179,7 +181,7 @@ fun SilentSettingsScreen(
                                 }
 
                                 MinuteStepperControl(
-                                    valueText = "${rule.silentBeforeIqamahMinutes} د",
+                                    valueText = "${rule.silentBeforeIqamahMinutes} دقيقة",
                                     onDecrement = {
                                         onUpdateSilentRule(prayer, null, rule.silentBeforeIqamahMinutes - 1, null)
                                     },
@@ -190,15 +192,15 @@ fun SilentSettingsScreen(
                                     incrementEnabled = rule.silentBeforeIqamahMinutes < 60,
                                     decrementTag = "silent_before_dec_${prayer.key}",
                                     incrementTag = "silent_before_inc_${prayer.key}",
+                                    fillWidth = true,
                                 )
                             }
 
-                            Row(
+                            Column(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
                                         text = "مدة استمرار الصامت",
                                         style = MaterialTheme.typography.bodyMedium,
@@ -212,7 +214,7 @@ fun SilentSettingsScreen(
                                 }
 
                                 MinuteStepperControl(
-                                    valueText = "${rule.silentDurationMinutes} د",
+                                    valueText = "${rule.silentDurationMinutes} دقيقة",
                                     onDecrement = {
                                         onUpdateSilentRule(prayer, null, null, rule.silentDurationMinutes - 1)
                                     },
@@ -223,6 +225,7 @@ fun SilentSettingsScreen(
                                     incrementEnabled = rule.silentDurationMinutes < 120,
                                     decrementTag = "silent_dur_dec_${prayer.key}",
                                     incrementTag = "silent_dur_inc_${prayer.key}",
+                                    fillWidth = true,
                                 )
                             }
 
